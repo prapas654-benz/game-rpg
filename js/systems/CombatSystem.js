@@ -31,6 +31,23 @@ export class CombatSystem {
             };
         }
 
+        if (skillId === SKILLS.METEOR_RAIN) {
+            return {
+                ...base,
+                dmgMult: base.dmgMult + (lvl * 0.6),
+                maxTargets: base.maxTargets + Math.floor(lvl / 2),
+                level: lvl
+            };
+        }
+
+        if (skillId === SKILLS.ABSOLUTE_ZERO) {
+            return {
+                ...base,
+                dmgMult: base.dmgMult + (lvl * 1.5), // Massive damage scaling
+                level: lvl
+            };
+        }
+
         // Generic scaling for other skills
         return {
             ...base,

@@ -5,8 +5,12 @@ import { WarCry } from './warrior/WarCry.js';
 import { BasicAttack } from './common/BasicAttack.js';
 import { MagicBlast } from './mage/MagicBlast.js';
 import { ManaFocus } from './mage/ManaFocus.js';
-import { Blizzard } from './mage/Blizzard.js';
+import { MeteorRain } from './mage/MeteorRain.js';
+import { Blizzard } from './ice_mage/Blizzard.js';
+import { AbsoluteZero } from './ice_mage/AbsoluteZero.js';
+import { FrostNova } from './ice_mage/FrostNova.js';
 import { DivineLightningStorm } from './hero/DivineLightningStorm.js';
+import { DoubleCast } from './hero/DoubleCast.js';
 
 const SKILL_MAP = {
     [SKILLS.BASIC_ATTACK]: BasicAttack,
@@ -16,7 +20,11 @@ const SKILL_MAP = {
     [SKILLS.MAGIC_BLAST]: MagicBlast,
     [SKILLS.MANA_FOCUS]: ManaFocus,
     [SKILLS.BLIZZARD]: Blizzard,
-    [SKILLS.DIVINE_LIGHTNING_STORM]: DivineLightningStorm
+    [SKILLS.DIVINE_LIGHTNING_STORM]: DivineLightningStorm,
+    [SKILLS.METEOR_RAIN]: MeteorRain,
+    [SKILLS.ABSOLUTE_ZERO]: AbsoluteZero,
+    [SKILLS.FROST_NOVA]: FrostNova,
+    [SKILLS.DOUBLE_CAST]: DoubleCast
 };
 
 export class SkillManager {

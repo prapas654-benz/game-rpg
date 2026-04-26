@@ -271,6 +271,9 @@ export function initSkillGlobalFunctions() {
                 const dcChance = Math.min(35, 15 + (curLvl - 1) * 2);
                 desc += `⚡ โอกาส Double Cast: ${dcChance}%\n` +
                         `⏳ ระยะเวลา: ${durationText}\n`;
+            } else if (sid === SKILLS.FROST_NOVA) {
+                desc += `🛡️ ลดความเสียหาย: ${(100 - info.buff.value * 100).toFixed(0)}%\n` +
+                        `⏳ ระยะเวลา: ${durationText}\n`;
             } else {
                 desc += `✨ สถานะ: +${(info.buff.value * 100 - 100).toFixed(0)}%\n` +
                         `⏳ ระยะเวลา: ${durationText}\n`;
@@ -294,6 +297,8 @@ export function initSkillGlobalFunctions() {
         } else if (sid === SKILLS.DOUBLE_CAST) {
             const dcChance = Math.min(35, 15 + (curLvl - 1) * 2);
             desc += `\nโอกาส: ${dcChance}%`;
+        } else if (sid === SKILLS.METEOR_RAIN) {
+            desc += `\nอุกกาบาต: ${8 + Math.floor(curLvl * 1.5)} ลูก`;
         }
         
         window.showInfo(name, desc, info.icon, () => {

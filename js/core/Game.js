@@ -195,7 +195,14 @@ export class Game {
                         m.attackTimer -= dt;
                         if (m.attackTimer <= 0) {
                             m.attackTimer = GameConfig.TIMINGS.MONSTER_ATTACK_INTERVAL;
-                            const dmgTaken = CombatSystem.calculateMonsterDamage(state.stage, pStats.def);
+                            let dmgTaken = CombatSystem.calculateMonsterDamage(state.stage, pStats.def);
+                            
+                            // Apply DEF_MULT buff (e.g. Frost Nova)
+                            const defBuff = state.activeBuffs?.find(b => b.type === BUFF_TYPES.DEF_MULT);
+                            if (defBuff) {
+                                dmgTaken = Math.floor(dmgTaken * defBuff.value);
+                            }
+                            
                             state.hp -= dmgTaken;
                             this.damageTextSystem.addDamage(dmgTaken, pX, this.canvas.height * 0.6, false, true, 'damage');
                             this.screenShake = 3;

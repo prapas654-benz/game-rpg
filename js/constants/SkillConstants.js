@@ -13,7 +13,10 @@ export const SKILLS = {
     MANA_FOCUS: 'mana_focus',
     DRAGON_SWORD_RAIN: 'dragon_sword_rain',
     DIVINE_LIGHTNING_STORM: 'divine_lightning_storm',
-    DOUBLE_CAST: 'double_cast'
+    DOUBLE_CAST: 'double_cast',
+    METEOR_RAIN: 'meteor_rain',
+    ABSOLUTE_ZERO: 'absolute_zero',
+    FROST_NOVA: 'frost_nova'
 };
 
 export const RUNES = {
@@ -25,5 +28,6 @@ export const RUNES = {
 export const BUFF_TYPES = {
     ATK_MULT: 'atkMult',
     MP_REGEN: 'mpRegen',
-    DOUBLE_CAST: 'doubleCast'
+    DOUBLE_CAST: 'doubleCast',
+    DEF_MULT: 'defMult'
 };

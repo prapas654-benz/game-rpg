@@ -43,7 +43,10 @@ const config = {
         [SKILLS.MANA_FOCUS]: { icon: '🧘', name: 'สมาธิวิญญาณ', manaCost: 15, cooldown: 25000, buff: { type: BUFF_TYPES.MP_REGEN, value: 2.0, duration: 15000 }, desc: 'รวบรวมสมาธิ เพิ่มการฟื้นฟูมานา 2 เท่า เป็นเวลา 15 วินาที' },
         [SKILLS.DRAGON_SWORD_RAIN]: { icon: '🐉', name: 'ฝนดาบมังกรอัคคี', speed: 800, hits: 1, maxTargets: 5, dmgMult: 3.0, manaCost: 25, cooldown: 8000, range: 0.8, vfx: 'dragon_sword_rain', desc: 'อัญเชิญฝนดาบมังกรและสายฟ้าทำลายล้างเป้าหมายวงกว้าง (อัปเกรดความแรงและจำนวนดาบได้ตามเลเวล)' },
         [SKILLS.DIVINE_LIGHTNING_STORM]: { icon: '⛈️', name: 'พายุสายฟ้าศักดิ์สิทธิ์', speed: 1000, hits: 5, maxTargets: 10, dmgMult: 5.5, manaCost: 50, cooldown: 18000, range: 0.95, vfx: 'divine_lightning', desc: 'เรียกสายฟ้าศักดิ์สิทธิ์จากฟากฟ้า ผ่ามอนสเตอร์ทั้งจอ ท้องฟ้ามืดครึ้ม สายฟ้าผ่าต่อเนื่อง 3 วินาที' },
-        [SKILLS.DOUBLE_CAST]: { icon: '⚡', name: 'พลังทวิภาค', manaCost: 0, cooldown: 30000, buff: { type: BUFF_TYPES.DOUBLE_CAST, value: 0.15, duration: 15000 }, desc: 'พลังลึกลับของวีรบุรุษ เมื่อเปิดใช้มีโอกาสปล่อยสกิลซ้ำอัตโนมัติ 2 ครั้งติดกัน (15-35% ตามเลเวลสกิล)' }
+        [SKILLS.DOUBLE_CAST]: { icon: '⚡', name: 'พลังทวิภาค', manaCost: 0, cooldown: 30000, buff: { type: BUFF_TYPES.DOUBLE_CAST, value: 0.15, duration: 15000 }, desc: 'พลังลึกลับของวีรบุรุษ เมื่อเปิดใช้มีโอกาสปล่อยสกิลซ้ำอัตโนมัติ 2 ครั้งติดกัน (15-35% ตามเลเวลสกิล)' },
+        [SKILLS.METEOR_RAIN]: { icon: '🔥', name: 'ฝนอุกกาบาต', speed: 900, hits: 1, maxTargets: 5, dmgMult: 3.5, manaCost: 30, cooldown: 10000, range: 0.8, desc: 'เรียกอุกกาบาตถล่มจากท้องฟ้า ระเบิดเปลวเพลิงกวาดล้างเป้าหมายวงกว้าง' },
+        [SKILLS.ABSOLUTE_ZERO]: { icon: '🧊', name: 'ศูนย์สัมบูรณ์', speed: 1200, hits: 1, maxTargets: 15, dmgMult: 8.0, manaCost: 60, cooldown: 25000, range: 0.95, desc: 'แช่แข็งทุกสิ่งด้วยอุณหภูมิศูนย์สัมบูรณ์ ดาเมจมหาศาลทีเดียวทำลายทุกเป้าหมายบนจอ' },
+        [SKILLS.FROST_NOVA]: { icon: '💠', name: 'โฟรสต์โนวา', manaCost: 25, cooldown: 20000, buff: { type: BUFF_TYPES.DEF_MULT, value: 0.7, duration: 12000 }, desc: 'ปล่อยคลื่นน้ำแข็งออกรอบตัว สร้างเกราะน้ำแข็งลดดาเมจที่รับ 30% เป็นเวลา 12 วินาที' }
     },
 
     JOBS: {
@@ -59,7 +62,7 @@ const config = {
             ]
         },
         [JOBS.MAGE]: { 
-            name: 'นักเวทย์', icon: '🧙', unlockedSkills: [SKILLS.BASIC_ATTACK, SKILLS.MAGIC_BLAST, SKILLS.MANA_FOCUS], reqLevel: 10, parent: JOBS.VILLAGER,
+            name: 'นักเวทย์', icon: '🧙', unlockedSkills: [SKILLS.BASIC_ATTACK, SKILLS.MAGIC_BLAST, SKILLS.MANA_FOCUS, SKILLS.METEOR_RAIN], reqLevel: 10, parent: JOBS.VILLAGER,
             passives: [
                 {icon: '💧', name: 'จิตวิญญาณมานา', color: 'bg-blue-900'},
                 {icon: '⚡', name: 'ร่ายฉับพลัน', color: 'bg-purple-900'}
@@ -74,7 +77,7 @@ const config = {
             ]
         },
         [JOBS.ICE_MAGE]: { 
-            name: 'จอมเวทย์น้ำแข็ง', icon: '❄️', unlockedSkills: [SKILLS.BASIC_ATTACK, SKILLS.MAGIC_BLAST, SKILLS.BLIZZARD, SKILLS.MANA_FOCUS], reqLevel: 30, parent: JOBS.MAGE,
+            name: 'จอมเวทย์น้ำแข็ง', icon: '❄️', unlockedSkills: [SKILLS.BASIC_ATTACK, SKILLS.MAGIC_BLAST, SKILLS.BLIZZARD, SKILLS.MANA_FOCUS, SKILLS.METEOR_RAIN, SKILLS.ABSOLUTE_ZERO, SKILLS.FROST_NOVA], reqLevel: 30, parent: JOBS.MAGE,
             passives: [
                 {icon: '❄️', name: 'เวทย์น้ำแข็ง', color: 'bg-blue-900'},
                 {icon: '🧊', name: 'เกราะน้ำแข็ง', color: 'bg-cyan-900'},

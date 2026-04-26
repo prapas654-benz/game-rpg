@@ -88,8 +88,20 @@ export class DamageText {
             
             ctx.lineJoin = 'round';
             const display = (typeof t.amount === 'number') ? (prefix + t.amount) : t.amount;
-            ctx.strokeText(display, 0, 0);
-            ctx.fillText(display, 0, 0);
+            
+            // Calculate text width to prevent cutting off at edges
+            const textWidth = ctx.measureText(display).width;
+            const canvasW = ctx.canvas.width;
+            let drawX = 0; // Relative to the translated position
+            
+            if (t.x - (textWidth / 2) < 10) {
+                drawX = 10 - (t.x - (textWidth / 2));
+            } else if (t.x + (textWidth / 2) > canvasW - 10) {
+                drawX = (canvasW - 10) - (t.x + (textWidth / 2));
+            }
+            
+            ctx.strokeText(display, drawX, 0);
+            ctx.fillText(display, drawX, 0);
             ctx.restore();
         }
     }
