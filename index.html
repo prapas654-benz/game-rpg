@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Maple Idle RPG</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Outfit', 'sans-serif'] },
+                    colors: {
+                        theme: {
+                            bgBody: 'var(--color-bg-body)',
+                            bgDark: 'var(--color-bg-dark)',
+                            bgPanel: 'var(--color-bg-panel)',
+                            bgOrb: 'var(--color-bg-orb)',
+                            bgSlot: 'var(--color-bg-slot)',
+                            borderMain: 'var(--color-border-main)',
+                            borderHud: 'var(--color-border-hud)',
+                            borderGlow: 'var(--color-border-glow)',
+                            borderAccent: 'var(--color-border-accent)',
+                        },
+                        amber: { 500: 'var(--color-amber)' },
+                        gold: 'var(--color-gold)',
+                        sky: 'var(--color-sky)',
+                        purple: { 500: 'var(--color-purple)' },
+                        rarity: {
+                            common: 'var(--color-rarity-common)',
+                            uncommon: 'var(--color-rarity-uncommon)',
+                            rare: 'var(--color-rarity-rare)',
+                            epic: 'var(--color-rarity-epic)',
+                            legendary: 'var(--color-rarity-legendary)',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        /* Custom Theme Overrides */
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #5c4a3d; border-radius: 4px; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+    <link rel="icon" href="data:;base64,iVBORw0KGgo=">
+</head>
+<body class="bg-theme-bgBody text-white h-screen w-screen overflow-hidden flex justify-center font-sans selection:bg-amber-500 selection:text-white">
+    <!-- MOBILE SIMULATOR WRAPPER -->
+    <div class="relative w-full h-full max-w-md bg-theme-bgSlot shadow-2xl flex flex-col border-x border-theme-borderMain">
+        
+        <!-- HUD LAYER (TOP) -->
+        <div class="absolute top-0 w-full z-20 p-2 pt-4 flex justify-between items-start pointer-events-none">
+            <!-- Profile Section (Vertical Stack) -->
+            <div class="flex flex-col items-center gap-1 pointer-events-auto">
+                <div id="btn-profile-status" class="w-16 h-16 bg-theme-bgOrb rounded-full border-[3px] border-theme-borderGlow flex items-center justify-center shadow-2xl relative overflow-hidden ring-4 ring-black/20 cursor-pointer active:scale-95 transition-all">
+                    <span id="ui-profile-icon" class="text-4xl drop-shadow-md pb-1">🧑‍🌾</span>
+                    <div class="absolute bottom-0 bg-gradient-to-t from-black to-black/60 w-full text-center text-[10px] font-black pt-1 pb-1 text-white border-t border-white/10" id="ui-level">Lv.1</div>
+                </div>
+                
+                <div class="flex flex-col items-center">
+                    <div class="text-[9px] text-[#facc15] font-black bg-black/60 px-2 py-0.5 rounded-full border border-white/5 shadow-lg backdrop-blur-sm" id="ui-class">ชาวบ้าน</div>
+                </div>
+            </div>
+            
+            <!-- Currencies -->
+            <div class="flex flex-col gap-1 items-end pointer-events-auto">
+                <div class="bg-black/60 rounded-full border border-theme-borderHud px-3 py-1 flex items-center shadow-lg backdrop-blur min-w-[80px] justify-between">
+    <span class="text-sky text-[10px]">💎</span>
+    <span class="text-white text-[11px] font-bold tracking-wider" id="ui-bp">0</span>
+</div>
+<div class="bg-black/60 rounded-full border border-theme-borderHud px-3 py-1 flex items-center shadow-lg backdrop-blur min-w-[80px] justify-between">
+    <span class="text-gold text-[10px]">🪙</span>
+    <span class="text-white text-[11px] font-bold tracking-wider" id="ui-gold">0</span>
+</div>
+            </div>
+        </div>
+
+        <!-- Stage Title -->
+        <div class="absolute top-6 w-full flex justify-center z-10 pointer-events-none">
+            <div class="flex flex-col items-center">
+                <div class="flex items-center gap-2">
+                    <span class="text-amber-200 text-xs shadow-black drop-shadow-md">✨</span>
+                    <div class="bg-gradient-to-b from-theme-borderAccent to-theme-bgOrb border border-theme-borderGlow px-5 py-1.5 rounded shadow-[0_5px_15px_rgba(0,0,0,0.8)] text-center">
+                        <div class="text-[#f0d099] text-[9px] font-bold tracking-wider mb-0.5">[โหมดปกติ] ป่าเริ่มต้น</div>
+                        <div class="text-white text-xs font-black shadow-black drop-shadow-md" id="ui-stage">Stage 1</div>
+                    </div>
+                    <span class="text-amber-200 text-xs shadow-black drop-shadow-md">✨</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Canvas Game Area -->
+        <div class="relative w-full flex-[6.5] bg-[#1a1c23] min-h-[45vh]">
+            <canvas id="gameCanvas" class="w-full h-full block touch-none"></canvas>
+            <div class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+        </div>
+
+        <!-- Middle Orb/Exp Bar Area -->
+        <div class="h-[75px] bg-theme-bgPanel border-y-2 border-theme-borderAccent relative flex items-center shrink-0 z-30 shadow-[0_-10px_20px_rgba(0,0,0,0.5)]">
+            <!-- Left Orb -->
+            <div class="w-[75px] h-[75px] rounded-full bg-theme-bgOrb overflow-hidden absolute -bottom-1 -left-3 border-4 border-theme-bgOrb shadow-[inset_0_0_15px_rgba(0,0,0,0.8)] z-20 flex flex-col justify-end">
+                <div id="ui-hp-fill" class="w-full bg-gradient-to-t from-red-950 to-red-500 transition-all duration-300 relative" style="height: 100%;">
+                    <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
+                </div>
+                <div class="absolute inset-0 flex flex-col items-center justify-center pt-2">
+                    <div class="text-white/30 text-[24px] font-black pointer-events-none">HP</div>
+                    <div id="ui-hp-text" class="text-[9px] text-white/80 font-bold -mt-1 drop-shadow-md">100/100</div>
+                </div>
+            </div>
+            
+            <!-- Right Orb -->
+            <div class="w-[75px] h-[75px] rounded-full bg-theme-bgOrb overflow-hidden absolute -bottom-1 -right-3 border-4 border-theme-bgOrb shadow-[inset_0_0_15px_rgba(0,0,0,0.6)] z-20 flex flex-col justify-end">
+                <div id="ui-mp-fill" class="w-full bg-gradient-to-t from-[#7e22ce] to-[#c084fc] transition-all duration-300 relative" style="height: 100%;">
+                   <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
+                </div>
+                <div class="absolute inset-0 flex flex-col items-center justify-center pt-2">
+                    <div class="text-white/30 text-[24px] font-black pointer-events-none">MP</div>
+                    <div id="ui-mp-text" class="text-[9px] text-white/80 font-bold -mt-1 drop-shadow-md">50/50</div>
+                </div>
+            </div>
+            
+            <!-- Bar Container -->
+            <div class="flex-1 ml-[70px] mr-[70px] flex flex-col justify-center px-2 space-y-1">
+                <!-- Buff Icons Container -->
+                <div id="ui-buffs-container" class="flex gap-1 mb-1 items-center justify-center h-4">
+                    <!-- Dynamic Buffs will be injected here (e.g., <div class="w-4 h-4 bg-red-900 ...">⚔️</div>) -->
+                </div>
+                
+                <!-- Main EXP Bar -->
+                <div class="w-full h-[8px] bg-black border border-theme-borderAccent rounded-full overflow-hidden relative shadow-inner">
+                    <div id="ui-exp-bar" class="h-full bg-gradient-to-r from-purple-500 to-fuchsia-500 w-[10%] shadow-[0_0_10px_rgba(168,85,247,0.5)]"></div>
+                </div>
+                <div class="text-center text-[9px] text-[#8a6b4e] font-bold" id="ui-exp-text">EXP 1/10</div>
+            </div>
+        </div>
+
+        <!-- MAIN TABS CONTENT AREA -->
+        <main class="flex-[3.5] bg-[#1a1714] relative z-20 overflow-hidden shadow-[inset_0_10px_30px_rgba(0,0,0,0.6)]">
+            <div class="relative h-full w-full p-4 overflow-y-auto custom-scrollbar pt-6">
+                
+                <!-- Upgrade Tab (Camp) -->
+                <div id="tab-upgrade" class="tab-content hidden h-full flex flex-col">
+                    <h2 class="text-xl font-black text-amber-500 mb-6 flex items-center gap-2">
+                        <span class="w-1.5 h-6 bg-amber-500 rounded-full inline-block"></span> ค่ายพักแรม
+                    </h2>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <button id="btn-open-job-tree" class="bg-gradient-to-br from-[#2a2420] to-[#1f1915] border border-[#3b3028] p-5 rounded-2xl flex flex-col items-center justify-center hover:border-amber-500 hover:scale-[1.02] transition-all shadow-lg group">
+                            <div class="text-5xl mb-3 filter drop-shadow-md group-hover:scale-110 transition-transform">🛡️</div>
+                            <div class="font-bold text-gray-200 text-sm group-hover:text-amber-400 transition-colors">สายอาชีพ</div>
+                        </button>
+                        
+                        <button class="bg-gradient-to-br from-[#2a2420] to-[#1f1915] border border-[#3b3028] opacity-50 p-5 rounded-2xl flex flex-col items-center justify-center shadow-lg cursor-not-allowed">
+                            <div class="text-5xl mb-3 filter drop-shadow-md grayscale">⛺</div>
+                            <div class="font-bold text-gray-200 text-sm">ที่พัก (เร็วๆนี้)</div>
+                        </button>
+
+                        <button class="bg-gradient-to-br from-[#2a2420] to-[#1f1915] border border-[#3b3028] opacity-50 p-5 rounded-2xl flex flex-col items-center justify-center shadow-lg cursor-not-allowed">
+                            <div class="text-5xl mb-3 filter drop-shadow-md grayscale">⚒️</div>
+                            <div class="font-bold text-gray-200 text-sm">โรงตีเหล็ก</div>
+                        </button>
+                        
+                        <button class="bg-gradient-to-br from-[#2a2420] to-[#1f1915] border border-[#3b3028] opacity-50 p-5 rounded-2xl flex flex-col items-center justify-center shadow-lg cursor-not-allowed">
+                            <div class="text-5xl mb-3 filter drop-shadow-md grayscale">🏪</div>
+                            <div class="font-bold text-gray-200 text-sm">ร้านค้า</div>
+                        </button>
+                    </div>
+                </div>
+
+                
+                <!-- City Tab -->
+                <div id="tab-class" class="tab-content hidden h-full flex items-center justify-center">
+                    <div class="text-center opacity-50">
+                        <div class="text-6xl mb-4">🏗️</div>
+                        <h3 class="text-xl font-bold text-amber-500 tracking-wider">กำลังพัฒนาเมือง...</h3>
+                        <p class="text-xs text-gray-400 mt-2">โปรดติดตามในอัปเดตถัดไป</p>
+                    </div>
+                </div>
+
+                <!-- Relocated to modal-blessing below -->
+
+                <!-- Deck/Skills Tab Phase 4 (Lootbox Hero Redesign) -->
+                <div id="tab-skills" class="tab-content hidden h-full flex flex-col">
+                    <div class="flex border-b border-[#3b3028] mb-4 pb-2 gap-4 shrink-0">
+                        <button class="font-bold text-amber-400 border-b-2 border-amber-400 pb-1" id="subtab-btn-skills">จัดการสกิล</button>
+                        <button class="font-bold text-gray-500 hover:text-white pb-1 transition-colors" id="subtab-btn-mastery">เลเวลสูงส่ง</button>
+                    </div>
+                    
+                    <!-- Sub Tab: Skills -->
+                    <div id="subtab-skills" class="flex-1 overflow-y-auto no-scrollbar pb-[100px]">
+                        <!-- Buff Skill Slots (Separated) -->
+                        <div class="mb-5 bg-[#2a2420]/30 p-2 rounded-2xl border border-[#3b3028]/50">
+                            <h5 class="text-[9px] font-black mb-2 text-amber-500/80 tracking-widest px-1">คัมภีร์เสริมพลัง (BUFF SLOTS)</h5>
+                            <div class="flex gap-2" id="ui-buff-deck">
+                                <!-- 2-3 buff slots -->
+                            </div>
+                        </div>
+
+                        <h4 class="text-[11px] font-black mb-2 text-amber-600 tracking-wider">คัมภีร์ที่สวมใส่ (ACTIVE DECK)</h4>
+                        <div class="grid grid-cols-5 gap-2 mb-6" id="ui-active-deck">
+                            <!-- Render 5 clickable slots -->
+                        </div>
+                        
+                        <h4 class="text-[11px] font-black mb-3 text-amber-600 tracking-wider">รูนอาคม (ACTIVE RUNES)</h4>
+                        <div class="grid grid-cols-2 gap-3 mb-6">
+                             <div class="rune-info-card bg-[#2a1711] border border-orange-900/50 p-3 rounded-xl cursor-pointer hover:border-orange-500 transition-all flex flex-col items-center shadow-lg" data-rune-type="split">
+                                 <div class="text-2xl mb-1">🦊</div>
+                                 <div class="text-orange-400 font-black text-[10px]">รูนแยกร่าง</div>
+                                 <div class="text-white text-[9px] font-bold bg-black/40 px-2 py-0.5 rounded-full mt-1">Lv.<span class="ui-rune-split-lvl">1</span></div>
+                             </div>
+                             <div class="rune-info-card bg-[#112a20] border border-teal-900/50 p-3 rounded-xl cursor-pointer hover:border-teal-500 transition-all flex flex-col items-center shadow-lg" data-rune-type="wind">
+                                 <div class="text-2xl mb-1">🌪️</div>
+                                 <div class="text-teal-400 font-black text-[10px]">รูนพายุ</div>
+                                 <div class="text-white text-[9px] font-bold bg-black/40 px-2 py-0.5 rounded-full mt-1">Lv.<span class="ui-rune-wind-lvl">1</span></div>
+                             </div>
+                        </div>
+                        
+                        <h4 class="text-[11px] font-black mb-3 text-amber-600 tracking-wider">คลังอาคม (LIBRARY)</h4>
+                        <div class="grid grid-cols-4 md:grid-cols-5 gap-3" id="ui-skill-library">
+                            <!-- Icons in grid -->
+                        </div>
+                    </div>
+                    
+                    <!-- Sub Tab: Mastery (เลเวลสูงส่ง) -->
+                    <div id="subtab-mastery" class="hidden flex-1 overflow-y-auto no-scrollbar pb-[100px]">
+                        <div class="bg-[#2a2420] p-4 rounded-xl border border-[#4a3625] mb-5 text-center shadow-lg">
+                            <div class="text-[10px] text-gray-400 mb-1 font-bold">คะแนนวิวัฒนาการ</div>
+                            <div class="text-2xl font-black text-amber-400 drop-shadow-md">แต้มคงเหลือ: <span id="ui-mastery-pts">0</span></div>
+                        </div>
+                        
+                        <div class="space-y-2" id="ui-mastery-list">
+                            <!-- ATK -->
+                            <div class="bg-[#1f1915] border border-[#3b3028] p-3 rounded-lg flex justify-between items-center shadow-md">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-9 h-9 bg-red-900/40 border border-red-500/50 rounded flex items-center justify-center text-xl shadow-inner">⚔️</div>
+                                    <div>
+                                        <h4 class="text-sm font-bold text-white tracking-wide">โจมตี +10</h4>
+                                        <p class="text-[9px] text-gray-400 mt-0.5">อัปเกรดแล้ว <span id="ui-mastery-atk-lvl" class="text-white">0</span> ครั้ง</p>
+                                    </div>
+                                </div>
+                                <button class="bg-[#3b3028] hover:bg-amber-600 w-8 h-8 rounded text-white font-black transition-colors btn-mastery-up border border-[#5c4a3d]" data-stat="atk">+</button>
+                            </div>
+                            <!-- CRIT -->
+                            <div class="bg-[#1f1915] border border-[#3b3028] p-3 rounded-lg flex justify-between items-center shadow-md">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-9 h-9 bg-yellow-900/40 border border-yellow-500/50 rounded flex items-center justify-center text-xl shadow-inner">💥</div>
+                                    <div>
+                                        <h4 class="text-sm font-bold text-white tracking-wide">คริติคอล +1%</h4>
+                                        <p class="text-[9px] text-gray-400 mt-0.5">อัปเกรดแล้ว <span id="ui-mastery-crit-lvl" class="text-white">0</span> ครั้ง (สูงสุด 50)</p>
+                                    </div>
+                                </div>
+                                <button class="bg-[#3b3028] hover:bg-amber-600 w-8 h-8 rounded text-white font-black transition-colors btn-mastery-up border border-[#5c4a3d]" data-stat="crit">+</button>
+                            </div>
+                            <!-- DMGMULT -->
+                            <div class="bg-[#1f1915] border border-[#3b3028] p-3 rounded-lg flex justify-between items-center shadow-md">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-9 h-9 bg-purple-900/40 border border-purple-500/50 rounded flex items-center justify-center text-xl shadow-inner">⚡</div>
+                                    <div>
+                                        <h4 class="text-sm font-bold text-white tracking-wide">พลังทำลายล้าง +5%</h4>
+                                        <p class="text-[9px] text-gray-400 mt-0.5">อัปเกรดแล้ว <span id="ui-mastery-dmgmult-lvl" class="text-white">0</span> ครั้ง (สูงสุด 20)</p>
+                                    </div>
+                                </div>
+                                <button class="bg-[#3b3028] hover:bg-amber-600 w-8 h-8 rounded text-white font-black transition-colors btn-mastery-up border border-[#5c4a3d]" data-stat="dmgMult">+</button>
+                            </div>
+
+                            <!-- HP -->
+                            <div class="bg-[#1f1915] border border-[#3b3028] p-3 rounded-lg flex justify-between items-center shadow-md">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-9 h-9 bg-green-900/40 border border-green-500/50 rounded flex items-center justify-center text-xl shadow-inner">❤️</div>
+                                    <div>
+                                        <h4 class="text-sm font-bold text-white tracking-wide">พลังชีวิตสูงสุด +50</h4>
+                                        <p class="text-[9px] text-gray-400 mt-0.5">อัปเกรดแล้ว <span id="ui-mastery-hp-lvl" class="text-white">0</span> ครั้ง</p>
+                                    </div>
+                                </div>
+                                <button class="bg-[#3b3028] hover:bg-amber-600 w-8 h-8 rounded text-white font-black transition-colors btn-mastery-up border border-[#5c4a3d]" data-stat="hp">+</button>
+                            </div>
+
+                            <!-- MP -->
+                            <div class="bg-[#1f1915] border border-[#3b3028] p-3 rounded-lg flex justify-between items-center shadow-md">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-9 h-9 bg-blue-900/40 border border-blue-500/50 rounded flex items-center justify-center text-xl shadow-inner">💧</div>
+                                    <div>
+                                        <h4 class="text-sm font-bold text-white tracking-wide">มานาสูงสุด +20</h4>
+                                        <p class="text-[9px] text-gray-400 mt-0.5">อัปเกรดแล้ว <span id="ui-mastery-mp-lvl" class="text-white">0</span> ครั้ง</p>
+                                    </div>
+                                </div>
+                                <button class="bg-[#3b3028] hover:bg-amber-600 w-8 h-8 rounded text-white font-black transition-colors btn-mastery-up border border-[#5c4a3d]" data-stat="mp">+</button>
+                            </div>
+
+                            <!-- SPD -->
+                            <div class="bg-[#1f1915] border border-[#3b3028] p-3 rounded-lg flex justify-between items-center shadow-md">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-9 h-9 bg-cyan-900/40 border border-cyan-500/50 rounded flex items-center justify-center text-xl shadow-inner">👟</div>
+                                    <div>
+                                        <h4 class="text-sm font-bold text-white tracking-wide">ความเร็วโจมตี +2%</h4>
+                                        <p class="text-[9px] text-gray-400 mt-0.5">อัปเกรดแล้ว <span id="ui-mastery-spd-lvl" class="text-white">0</span> ครั้ง (สูงสุด 25)</p>
+                                    </div>
+                                </div>
+                                <button class="bg-[#3b3028] hover:bg-amber-600 w-8 h-8 rounded text-white font-black transition-colors btn-mastery-up border border-[#5c4a3d]" data-stat="spd">+</button>
+                            </div>
+
+                            <!-- DEF -->
+                            <div class="bg-[#1f1915] border border-[#3b3028] p-3 rounded-lg flex justify-between items-center shadow-md">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-9 h-9 bg-zinc-700/40 border border-zinc-500/50 rounded flex items-center justify-center text-xl shadow-inner">🛡️</div>
+                                    <div>
+                                        <h4 class="text-sm font-bold text-white tracking-wide">พลังป้องกัน +5</h4>
+                                        <p class="text-[9px] text-gray-400 mt-0.5">อัปเกรดแล้ว <span id="ui-mastery-def-lvl" class="text-white">0</span> ครั้ง</p>
+                                    </div>
+                                </div>
+                                <button class="bg-[#3b3028] hover:bg-amber-600 w-8 h-8 rounded text-white font-black transition-colors btn-mastery-up border border-[#5c4a3d]" data-stat="def">+</button>
+                            </div>
+
+                            <!-- HP REGEN -->
+                            <div class="bg-[#1f1915] border border-[#3b3028] p-3 rounded-lg flex justify-between items-center shadow-md">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-9 h-9 bg-rose-900/40 border border-rose-500/50 rounded flex items-center justify-center text-xl shadow-inner">🩸</div>
+                                    <div>
+                                        <h4 class="text-sm font-bold text-white tracking-wide">ฟื้นฟู HP +0.5%/วินาที</h4>
+                                        <p class="text-[9px] text-gray-400 mt-0.5">อัปเกรดแล้ว <span id="ui-mastery-hpregen-lvl" class="text-white">0</span> ครั้ง</p>
+                                    </div>
+                                </div>
+                                <button class="bg-[#3b3028] hover:bg-amber-600 w-8 h-8 rounded text-white font-black transition-colors btn-mastery-up border border-[#5c4a3d]" data-stat="hpRegen">+</button>
+                            </div>
+
+                            <!-- MP REGEN -->
+                            <div class="bg-[#1f1915] border border-[#3b3028] p-3 rounded-lg flex justify-between items-center shadow-md">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-9 h-9 bg-indigo-900/40 border border-indigo-500/50 rounded flex items-center justify-center text-xl shadow-inner">🌌</div>
+                                    <div>
+                                        <h4 class="text-sm font-bold text-white tracking-wide">ฟื้นฟู MP +1%/วินาที</h4>
+                                        <p class="text-[9px] text-gray-400 mt-0.5">อัปเกรดแล้ว <span id="ui-mastery-mpregen-lvl" class="text-white">0</span> ครั้ง</p>
+                                    </div>
+                                </div>
+                                <button class="bg-[#3b3028] hover:bg-amber-600 w-8 h-8 rounded text-white font-black transition-colors btn-mastery-up border border-[#5c4a3d]" data-stat="mpRegen">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Inventory Tab (Default Active) -->
+                <div id="tab-inventory" class="tab-content block pb-[100px]">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-bold flex items-center gap-2 text-amber-500"><span class="w-1 h-5 bg-[#8a6b4e] rounded-full inline-block"></span> กระเป๋า (Inventory)</h3>
+                    </div>
+                    
+                    <!-- Equipped Setup -->
+                    <div class="bg-[#1f1915] p-3 rounded-xl border border-[#3b3028] mb-4">
+                        <div class="grid grid-cols-3 gap-2 mb-3">
+                            <div class="bg-[#161413] border border-[#4a3625] rounded-xl p-2 py-3 text-center relative overflow-hidden shadow-inner flex flex-col justify-between min-h-[110px]" data-slot="weapon">
+                                <div class="absolute -right-2 -top-2 text-5xl opacity-10 pointer-events-none">⚔️</div>
+                                <div class="text-[9px] text-amber-600 font-black mb-1 tracking-wider uppercase opacity-70">อาวุธ</div>
+                                <div id="ui-eq-weapon" class="flex-1 flex flex-col items-center justify-center"><span class='opacity-20 text-[10px]'>ว่าง</span></div>
+                            </div>
+                            <div class="bg-[#161413] border border-[#4a3625] rounded-xl p-2 py-3 text-center relative overflow-hidden shadow-inner flex flex-col justify-between min-h-[110px]" data-slot="chest">
+                                <div class="absolute -right-2 -top-2 text-5xl opacity-10 pointer-events-none">👕</div>
+                                <div class="text-[9px] text-amber-600 font-black mb-1 tracking-wider uppercase opacity-70">ชุด</div>
+                                <div id="ui-eq-chest" class="flex-1 flex flex-col items-center justify-center"><span class='opacity-20 text-[10px]'>ว่าง</span></div>
+                            </div>
+                            <div class="bg-[#161413] border border-[#4a3625] rounded-xl p-2 py-3 text-center relative overflow-hidden shadow-inner flex flex-col justify-between min-h-[110px]" data-slot="helmet">
+                                <div class="absolute -right-2 -top-2 text-5xl opacity-10 pointer-events-none">🪖</div>
+                                <div class="text-[9px] text-amber-600 font-black mb-1 tracking-wider uppercase opacity-70">หมวก</div>
+                                <div id="ui-eq-helmet" class="flex-1 flex flex-col items-center justify-center"><span class='opacity-20 text-[10px]'>ว่าง</span></div>
+                            </div>
+                            <div class="bg-[#161413] border border-[#4a3625] rounded-xl p-2 py-3 text-center relative overflow-hidden shadow-inner flex flex-col justify-between min-h-[110px]" data-slot="wings">
+                                <div class="absolute -right-2 -top-2 text-5xl opacity-10 pointer-events-none">👼</div>
+                                <div class="text-[9px] text-amber-600 font-black mb-1 tracking-wider uppercase opacity-70">ปีก</div>
+                                <div id="ui-eq-wings" class="flex-1 flex flex-col items-center justify-center"><span class='opacity-20 text-[10px]'>ว่าง</span></div>
+                            </div>
+                            <div class="bg-[#161413] border border-[#4a3625] rounded-xl p-2 py-3 text-center relative overflow-hidden shadow-inner flex flex-col justify-between min-h-[110px]" data-slot="ring">
+                                <div class="absolute -right-2 -top-2 text-5xl opacity-10 pointer-events-none">💍</div>
+                                <div class="text-[9px] text-amber-600 font-black mb-1 tracking-wider uppercase opacity-70">แหวน</div>
+                                <div id="ui-eq-ring" class="flex-1 flex flex-col items-center justify-center"><span class='opacity-20 text-[10px]'>ว่าง</span></div>
+                            </div>
+                            <div class="bg-[#161413] border border-[#4a3625] rounded-xl p-2 py-3 text-center relative overflow-hidden shadow-inner flex flex-col justify-between min-h-[110px]" data-slot="necklace">
+                                <div class="absolute -right-2 -top-2 text-5xl opacity-10 pointer-events-none">📿</div>
+                                <div class="text-[9px] text-amber-600 font-black mb-1 tracking-wider uppercase opacity-70">สร้อย</div>
+                                <div id="ui-eq-necklace" class="flex-1 flex flex-col items-center justify-center"><span class='opacity-20 text-[10px]'>ว่าง</span></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Adventure Submenu Section -->
+                    <div class="flex gap-3 justify-center items-center mt-2 px-1">
+                        <button id="btn-open-bag" class="flex flex-col items-center justify-center gap-2 group w-full bg-[#1f1915] border border-[#3b3028] p-4 rounded-2xl shadow-lg active:scale-95 transition-all">
+                            <div class="text-4xl drop-shadow-md mb-1">🎒</div>
+                            <span class="text-xs font-black text-amber-500 tracking-widest">กระเป๋าไอเทม</span>
+                        </button>
+                        <button id="btn-open-blessing" class="flex flex-col items-center justify-center gap-2 group w-full bg-[#1f151e] border border-[#59366b] p-4 rounded-2xl shadow-lg active:scale-95 transition-all">
+                            <div class="text-4xl drop-shadow-md mb-1">✨</div>
+                            <span class="text-xs font-black text-yellow-500 tracking-widest">พรศักดิ์สิทธิ์</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 5. Settings Tab -->
+                <div id="tab-settings" class="tab-content relative w-full h-full p-4 overflow-y-auto no-scrollbar hidden fade-in font-poppins pb-24">
+                    <h2 class="text-xl font-black text-amber-500 mb-6 flex items-center gap-2">
+                        <span class="w-1.5 h-6 bg-amber-500 rounded-full inline-block"></span> ตั้งค่าระบบ
+                    </h2>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <button id="btn-open-audio" class="bg-gradient-to-br from-[#2a2420] to-[#1f1915] border border-[#3b3028] p-5 rounded-2xl flex flex-col items-center justify-center hover:border-amber-500 hover:scale-[1.02] transition-all shadow-lg group">
+                            <div class="text-5xl mb-3 filter drop-shadow-md group-hover:scale-110 transition-transform">🔊</div>
+                            <div class="font-bold text-gray-200 text-sm group-hover:text-amber-400 transition-colors">เสียง (Audio)</div>
+                        </button>
+                        
+                        <button class="bg-gradient-to-br from-[#2a2420] to-[#1f1915] border border-[#3b3028] p-5 rounded-2xl flex flex-col items-center justify-center hover:border-amber-500 hover:scale-[1.02] transition-all shadow-lg group" onclick="location.reload()">
+                            <div class="text-5xl mb-3 filter drop-shadow-md group-hover:rotate-180 transition-transform duration-500">🔄</div>
+                            <div class="font-bold text-gray-200 text-sm group-hover:text-amber-400 transition-colors">รีสตาร์ทเกม</div>
+                        </button>
+
+                        <button class="bg-gradient-to-br from-[#2a2420] to-[#1f1915] border border-[#3b3028] opacity-50 p-5 rounded-2xl flex flex-col items-center justify-center shadow-lg cursor-not-allowed">
+                            <div class="text-5xl mb-3 filter drop-shadow-md grayscale">💾</div>
+                            <div class="font-bold text-white text-sm">ข้อมูล (เร็วๆนี้)</div>
+                        </button>
+                        
+                        <button class="bg-gradient-to-br from-[#2a2420] to-[#1f1915] border border-[#3b3028] opacity-50 p-5 rounded-2xl flex flex-col items-center justify-center shadow-lg cursor-not-allowed">
+                            <div class="text-5xl mb-3 filter drop-shadow-md grayscale">💎</div>
+                            <div class="font-bold text-white text-sm">โค้ด (เร็วๆนี้)</div>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+        
+        <!-- BOTTOM NAVIGATION TABS -->
+        <nav class="h-[75px] bg-[#1a1714] border-t-2 border-[#3b3028] flex justify-between items-center z-40 shrink-0 px-2 pb-safe relative shadow-[0_-5px_15px_rgba(0,0,0,0.5)]">
+            <button class="nav-tab flex-1 h-full flex flex-col items-center justify-center text-[#8a6b4e] hover:text-[#e0c6a5] transition-all group" data-target="tab-upgrade">
+                <div class="text-2xl mb-1 group-[.active]:text-amber-500 group-[.active]:scale-110 group-[.active]:drop-shadow-[0_0_10px_rgba(245,158,11,0.5)] transition-all">⛺</div>
+                <div class="text-[10px] font-bold">ค่าย</div>
+            </button>
+            <button class="nav-tab flex-1 h-full flex flex-col items-center justify-center text-[#8a6b4e] hover:text-[#e0c6a5] transition-all group" data-target="tab-skills">
+                <div class="text-2xl mb-1 group-[.active]:text-amber-500 group-[.active]:scale-110 group-[.active]:drop-shadow-[0_0_10px_rgba(245,158,11,0.5)] transition-all">📖</div>
+                <div class="text-[10px] font-bold">สกิล</div>
+            </button>
+            
+            <!-- Central Huge Button (Inventory/Adventure) -->
+            <div class="relative w-[80px] h-full flex justify-center z-50">
+                <button class="nav-tab absolute -top-8 w-[80px] h-[80px] bg-gradient-to-b from-[#3a2b1f] to-[#1a140f] rounded-2xl border-[3px] border-amber-600 shadow-[0_0_20px_rgba(217,119,6,0.5)] flex flex-col items-center justify-center text-[#e0c6a5] hover:text-white group transition-transform active:scale-95 active" data-target="tab-inventory">
+                    <div class="text-[35px] drop-shadow-[0_2px_5px_rgba(0,0,0,0.8)] mb-1 group-[.active]:scale-110 transition-transform">⚔️</div>
+                    <div class="text-[9px] font-black bg-black/80 px-3 py-0.5 rounded-full border border-[#5c4a3d] absolute -bottom-3 text-amber-500 whitespace-nowrap shadow-md">ผจญภัย</div>
+                </button>
+            </div>
+            
+            <button class="nav-tab flex-1 h-full flex flex-col items-center justify-center text-[#8a6b4e] hover:text-[#e0c6a5] transition-all group" data-target="tab-class">
+                <div class="text-2xl mb-1 group-[.active]:text-amber-500 group-[.active]:scale-110 group-[.active]:drop-shadow-[0_0_10px_rgba(245,158,11,0.5)] transition-all">🏰</div>
+                <div class="text-[10px] font-bold">เมือง</div>
+            </button>
+            <button class="nav-tab flex-1 h-full flex flex-col items-center justify-center text-[#8a6b4e] hover:text-[#e0c6a5] transition-all group" data-target="tab-settings">
+                <div class="text-2xl mb-1 group-[.active]:text-amber-500 group-[.active]:scale-110 group-[.active]:drop-shadow-[0_0_10px_rgba(245,158,11,0.5)] transition-all">⚙️</div>
+                <div class="text-[10px] font-bold">ตั้งค่า</div>
+            </button>
+        </nav>
+
+    <!-- Blessing Modal -->
+    <div id="modal-blessing" class="absolute bottom-0 left-0 right-0 h-[75%] bg-[#0a0807]/95 z-[120] hidden flex-col backdrop-blur-md rounded-t-3xl border-t-2 border-[#59366b] shadow-[0_-10px_40px_rgba(0,0,0,0.8)] overflow-hidden">
+        <div class="h-[60px] bg-[#1a1120] border-b-2 border-[#59366b] flex items-center justify-between px-5 shrink-0 shadow-lg mt-safe">
+            <h2 class="text-[#d946ef] font-black text-lg flex items-center gap-2"><span class="w-1.5 h-5 bg-[#d946ef] rounded-full inline-block"></span> พรศักดิ์สิทธิ์</h2>
+            <button id="btn-close-blessing" class="text-4xl text-gray-400 hover:text-white transition-colors">&times;</button>
+        </div>
+        <div class="flex-1 overflow-y-auto no-scrollbar p-5 flex flex-col pb-10">
+            <div class="bg-[#2d1b36] border border-[#59366b] rounded-xl p-5 mb-4 text-center shadow-[0_5px_15px_rgba(88,28,135,0.4)] mt-4">
+                <div class="text-purple-300 text-sm mb-1 font-bold">เทวาลัยแห่งพร</div>
+                <div class="text-4xl font-extrabold text-[#d946ef] drop-shadow-[0_0_10px_rgba(217,70,239,0.8)]">Lv.<span id="ui-bless-lvl">1</span></div>
+                
+                <div class="mt-3 text-[10px] text-gray-300 bg-black/40 p-2 rounded-lg text-left" id="ui-bless-rates">
+                    <div class="font-bold text-amber-400 mb-1 border-b border-white/10 pb-0.5">โอกาสค้นพบไอเทม:</div>
+                    <div class="grid grid-cols-2 gap-1 text-[9px]">
+                        <div class="text-white">⚪ ทั่วไป: 60%</div>
+                        <div class="text-green-400">🟢 หายาก: 20%</div>
+                        <div class="text-blue-400">🔵 แรร์: 10%</div>
+                        <div class="text-purple-400">🟣 อีปิค: 8%</div>
+                        <div class="text-orange-400">🟠 ในตำนาน: 2%</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-[#1f1915] rounded-xl p-4 border border-[#3b3028] shadow-inner mt-auto mb-10">
+                <div class="flex justify-between items-end mb-2">
+                    <span class="text-xs font-bold text-amber-500">สะสมพลังงาน (BP)</span>
+                    <span class="text-[10px] font-bold"><span id="ui-bless-current" class="text-white">0</span> / <span id="ui-bless-req" class="text-[#38bdf8]">10</span></span>
+                </div>
+                <div class="w-full h-3 bg-[#0a0807] rounded-full mb-5 shadow-inner border border-[#3b3028]">
+                    <div id="ui-bless-bar" class="h-full bg-purple-500 rounded-full w-0 shadow-[0_0_10px_rgba(168,85,247,0.8)] transition-all"></div>
+                </div>
+                <button id="btn-upg-bless" class="w-full bg-gradient-to-t from-purple-900 to-purple-600 border border-[#d946ef] text-white font-black py-3 rounded-lg shadow-[0_0_15px_rgba(168,85,247,0.4)] active:scale-[0.98] transition-transform">
+                    วิวัฒนาการพรศักดิ์สิทธิ์
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bag Modal -->
+    <div id="modal-bag" class="absolute bottom-0 left-0 right-0 h-[75%] bg-[#0a0807]/95 z-[120] hidden flex-col backdrop-blur-md rounded-t-3xl border-t-2 border-[#8a6b4e] shadow-[0_-10px_40px_rgba(0,0,0,0.8)] overflow-hidden">
+        <div class="h-[60px] bg-[#1a1714] border-b-2 border-[#3b3028] flex items-center justify-between px-5 shrink-0 shadow-lg mt-safe">
+            <h2 class="text-amber-500 font-black text-lg flex items-center gap-2"><span class="w-1.5 h-5 bg-[#8a6b4e] rounded-full inline-block"></span> กระเป๋า (Inventory)</h2>
+            <button id="btn-close-bag" class="text-4xl text-gray-400 hover:text-white transition-colors">&times;</button>
+        </div>
+        <div class="flex-1 overflow-y-auto no-scrollbar p-3 flex flex-col pb-10">
+            <button id="btn-sell-all" class="w-full bg-gradient-to-t from-red-900 to-red-700 hover:from-red-800 hover:to-red-600 border border-red-500/30 text-white py-2.5 rounded-xl transition shadow-lg font-black text-xs tracking-widest active:scale-95 mb-4">🗑️ ย่อยสลายไอเทมทั้งหมด</button>
+            
+            <!-- Inventory Filter Tabs -->
+            <div class="flex gap-1.5 mb-3 overflow-x-auto no-scrollbar py-1">
+                <button class="inv-filter-btn px-4 py-2 rounded-xl text-[10px] font-black bg-[#3b3028] text-amber-500 border border-amber-500/20 transition-all whitespace-nowrap active" data-filter="all">🎒 ทั้งหมด</button>
+                <button class="inv-filter-btn px-4 py-2 rounded-xl text-[10px] font-black bg-[#161413] text-gray-400 border border-[#3b3028] transition-all whitespace-nowrap" data-filter="weapon">⚔️ อาวุธ</button>
+                <button class="inv-filter-btn px-4 py-2 rounded-xl text-[10px] font-black bg-[#161413] text-gray-400 border border-[#3b3028] transition-all whitespace-nowrap" data-filter="chest">👕 ชุด</button>
+                <button class="inv-filter-btn px-4 py-2 rounded-xl text-[10px] font-black bg-[#161413] text-gray-400 border border-[#3b3028] transition-all whitespace-nowrap" data-filter="helmet">🪖 หมวก</button>
+                <button class="inv-filter-btn px-4 py-2 rounded-xl text-[10px] font-black bg-[#161413] text-gray-400 border border-[#3b3028] transition-all whitespace-nowrap" data-filter="wings">👼 ปีก</button>
+                <button class="inv-filter-btn px-4 py-2 rounded-xl text-[10px] font-black bg-[#161413] text-gray-400 border border-[#3b3028] transition-all whitespace-nowrap" data-filter="ring">💍 แหวน</button>
+                <button class="inv-filter-btn px-4 py-2 rounded-xl text-[10px] font-black bg-[#161413] text-gray-400 border border-[#3b3028] transition-all whitespace-nowrap" data-filter="necklace">📿 สร้อย</button>
+            </div>
+
+            <!-- Auto Salvage Settings -->
+            <div class="bg-[#2a2420] px-3 py-2 rounded-xl border border-[#3b3028] mb-3 flex items-center justify-between text-[10px]">
+                <span class="text-amber-500 font-bold ml-1">♻️ ย่อยอัตโนมัติ:</span>
+                <div class="flex gap-2 tracking-wider">
+                    <label class="flex items-center gap-0.5 opacity-70 hover:opacity-100 cursor-pointer text-white font-black drop-shadow-md"><input type="checkbox" id="auto-sell-common" class="w-3 h-3 accent-red-600 rounded"> ⚪</label>
+                    <label class="flex items-center gap-0.5 opacity-70 hover:opacity-100 cursor-pointer text-green-400 font-black drop-shadow-md"><input type="checkbox" id="auto-sell-uncommon" class="w-3 h-3 accent-red-600 rounded"> 🟢</label>
+                    <label class="flex items-center gap-0.5 opacity-70 hover:opacity-100 cursor-pointer text-blue-400 font-black drop-shadow-md"><input type="checkbox" id="auto-sell-rare" class="w-3 h-3 accent-red-600 rounded"> 🔵</label>
+                    <label class="flex items-center gap-0.5 opacity-70 hover:opacity-100 cursor-pointer text-purple-400 font-black drop-shadow-md"><input type="checkbox" id="auto-sell-epic" class="w-3 h-3 accent-red-600 rounded"> 🟣</label>
+                    <label class="flex items-center gap-0.5 opacity-70 hover:opacity-100 cursor-pointer text-orange-400 font-black drop-shadow-md"><input type="checkbox" id="auto-sell-legendary" class="w-3 h-3 accent-red-600 rounded"> 🟠</label>
+                </div>
+            </div>
+
+            <!-- Bag list -->
+            <div class="bg-[#1f1915] border border-[#3b3028] rounded-xl p-3 min-h-[150px] flex-1 overflow-y-auto no-scrollbar mb-6">
+                <div id="ui-inv-list" class="grid grid-cols-4 gap-2 text-sm place-items-stretch">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Skill Selector Modal -->
+    <div id="modal-skill-picker" class="absolute bottom-0 left-0 right-0 h-[75%] bg-[#0a0807]/95 z-[120] hidden flex-col backdrop-blur-md rounded-t-3xl border-t-2 border-[#8a6b4e] shadow-[0_-10px_40px_rgba(0,0,0,0.8)] overflow-hidden">
+        <div class="h-[60px] bg-[#1a1714] border-b-2 border-[#3b3028] flex items-center justify-between px-5 shrink-0 shadow-lg mt-safe">
+            <h2 class="text-amber-500 font-black text-lg flex items-center gap-2"><span class="w-1.5 h-5 bg-[#8a6b4e] rounded-full inline-block"></span> เลือกสกิลเพื่อติดตั้ง</h2>
+            <button id="btn-close-picker" class="text-4xl text-gray-400 hover:text-white transition-colors">&times;</button>
+        </div>
+        <div class="flex-1 overflow-y-auto no-scrollbar p-5 flex flex-col pb-10">
+            <div id="ui-picker-list" class="grid grid-cols-1 gap-2">
+                <!-- Skills will be listed here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Audio Settings Modal -->
+    <div id="modal-setting-audio" class="absolute bottom-0 left-0 right-0 h-[65%] bg-[#0a0807]/95 z-[120] hidden flex-col backdrop-blur-md rounded-t-3xl border-t-2 border-[#59366b] shadow-[0_-10px_40px_rgba(0,0,0,0.8)] overflow-hidden">
+        <div class="h-[60px] bg-[#1a1120] border-b-2 border-[#59366b] flex items-center justify-between px-5 shrink-0 shadow-lg mt-safe">
+            <h2 class="text-[#d946ef] font-black text-lg flex items-center gap-2"><span class="w-1.5 h-5 bg-[#d946ef] rounded-full inline-block"></span> ตั้งค่าเสียงพื้นหลัง</h2>
+            <button id="btn-close-audio" class="text-4xl text-gray-400 hover:text-white transition-colors">&times;</button>
+        </div>
+        <div class="flex-1 overflow-y-auto no-scrollbar p-5 flex flex-col pb-10">
+            <div class="bg-[#1f1915] border border-[#3b3028] rounded-xl p-5 mb-4 shadow-[0_5px_15px_rgba(0,0,0,0.4)] mt-2">
+                <div class="flex justify-between items-center mb-4 border-b border-[#3b3028] pb-3">
+                    <div class="flex items-center gap-3">
+                        <div class="text-3xl filter drop-shadow-md">🎵</div>
+                        <div>
+                            <h3 class="font-bold text-white text-sm">เพลงพื้นหลัง (BGM)</h3>
+                            <p class="text-[10px] text-gray-500">ปรับระดับเสียงเพลง</p>
+                        </div>
+                    </div>
+                    <button id="btn-toggle-bgm" class="w-12 h-6 rounded-full bg-green-500 relative transition-colors shadow-inner flex items-center px-1">
+                        <div id="knob-bgm" class="w-4 h-4 bg-white rounded-full shadow transition-transform translate-x-6"></div>
+                    </button>
+                </div>
+                <div class="flex items-center gap-3 w-full">
+                    <span class="text-xs text-gray-400">0%</span>
+                    <input type="range" id="slider-bgm" min="0" max="1" step="0.01" value="0.3" class="w-full accent-amber-500 h-1.5 bg-[#0a0807] rounded-full outline-none">
+                    <span class="text-xs text-gray-400">100%</span>
+                </div>
+            </div>
+
+            <div class="bg-[#1f1915] border border-[#3b3028] rounded-xl p-5 mb-4 shadow-[0_5px_15px_rgba(0,0,0,0.4)]">
+                <div class="flex justify-between items-center mb-4 border-b border-[#3b3028] pb-3">
+                    <div class="flex items-center gap-3">
+                        <div class="text-3xl filter drop-shadow-md">🔊</div>
+                        <div>
+                            <h3 class="font-bold text-white text-sm">เสียงเอฟเฟกต์ (SFX)</h3>
+                            <p class="text-[10px] text-gray-500">ปรับระดับเสียงการกระทำในเกม</p>
+                        </div>
+                    </div>
+                    <button id="btn-toggle-sfx" class="w-12 h-6 rounded-full bg-green-500 relative transition-colors shadow-inner flex items-center px-1">
+                        <div id="knob-sfx" class="w-4 h-4 bg-white rounded-full shadow transition-transform translate-x-6"></div>
+                    </button>
+                </div>
+                <div class="flex items-center gap-3 w-full">
+                    <span class="text-xs text-gray-400">0%</span>
+                    <input type="range" id="slider-sfx" min="0" max="1" step="0.01" value="0.5" class="w-full accent-amber-500 h-1.5 bg-[#0a0807] rounded-full outline-none">
+                    <span class="text-xs text-gray-400">100%</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Item Action Modal -->
+    <div id="modal-item-info" class="absolute inset-0 bg-black/80 backdrop-blur-[2px] z-[130] hidden items-center justify-center p-6">
+        <div class="bg-[#1f1915] border-2 border-[#4a3625] rounded-2xl w-full max-w-[280px] overflow-hidden shadow-2xl animate-in fade-in zoom-in duration-150">
+            <div class="p-6 text-center relative">
+                <button id="btn-close-item-info" class="absolute top-3 right-4 text-2xl text-gray-400 hover:text-white">&times;</button>
+                <div id="item-info-icon" class="text-6xl mb-3 drop-shadow-lg filter pt-2">⚔️</div>
+                <h3 id="item-info-name" class="font-black text-lg text-white mb-2 tracking-wide text-shadow-sm">ชื่อไอเทม</h3>
+                <div class="bg-black/40 rounded-lg p-3 mb-5 border border-white/5">
+                    <p id="item-info-stats" class="text-sm font-bold leading-relaxed whitespace-pre-wrap">สเตตัส</p>
+                </div>
+                
+                <div id="item-info-actions" class="flex gap-2">
+                    <button id="btn-item-equip" class="flex-1 bg-gradient-to-t from-green-900 to-green-600 border border-green-500 text-white font-black py-3 rounded-xl shadow-lg active:scale-95 transition-all text-sm">สวมใส่</button>
+                    <button id="btn-item-sell" class="flex-1 bg-gradient-to-t from-red-900 to-red-600 border border-red-500 text-white font-black py-3 rounded-xl shadow-lg active:scale-95 transition-all text-sm">ขาย (+<span id="item-sell-val">0</span>G)</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Job Tree Modal -->
+    <div id="modal-job-tree" class="absolute bottom-0 left-0 right-0 h-[75%] bg-[#0a0807]/95 z-[120] hidden flex-col backdrop-blur-md rounded-t-3xl border-t-2 border-[#8a6b4e] shadow-[0_-10px_40px_rgba(0,0,0,0.8)] overflow-hidden">
+        <div class="h-[60px] bg-[#1a1714] border-b-2 border-[#3b3028] flex items-center justify-between px-5 shrink-0 shadow-lg mt-safe">
+            <h2 class="text-amber-500 font-black text-lg flex items-center gap-2"><span class="w-1.5 h-5 bg-[#8a6b4e] rounded-full inline-block"></span> วิวัฒนาการอาชีพ</h2>
+            <button id="btn-close-job-tree" class="text-4xl text-gray-400 hover:text-white transition-colors">&times;</button>
+        </div>
+        <div class="flex-1 overflow-y-auto no-scrollbar p-6 pb-20">
+            <div class="relative pl-6 border-l-2 border-[#4a3625] space-y-6">
+                <!-- T1 -->
+                <div class="relative">
+                    <div class="absolute -left-[31px] top-2 w-4 h-4 bg-orange-500 rounded-full border-4 border-[#1f1915]" id="ui-node-t1"></div>
+                    <div class="bg-[#2a2420] p-3 rounded-lg border border-orange-500/50" id="ui-card-villager">
+                        <h4 class="font-bold text-white tracking-widest uppercase text-[11px]">ชาวบ้าน (Lv.1)</h4>
+                        <p class="text-[10px] text-gray-400 mt-1">เป้าหมายเดี่ยว สปีด 800ms โบนัส x1.0</p>
+                    </div>
+                </div>
+                <!-- T2 -->
+                <div class="relative">
+                    <div class="absolute -left-[31px] top-6 w-4 h-4 bg-gray-600 rounded-full border-4 border-[#1f1915]" id="ui-node-t2"></div>
+                    <div class="grid grid-cols-1 gap-3 pt-2">
+                        <div class="bg-[#2a2420] p-3 rounded-lg border border-[#4a3625] relative" id="ui-card-warrior">
+                            <h4 class="font-bold text-white text-opacity-50 tracking-wide text-[13px]">สายวิชาดาบ (นักรบ)</h4>
+                            <p class="text-[10px] text-gray-500 mt-1 italic">พลังชีวิตและพลังโจมตีรุนแรง x2.5</p>
+                            <button class="btn-job absolute right-3 top-3 text-[10px] bg-amber-600/80 hover:bg-amber-500 text-white px-3 py-1.5 rounded-lg shadow-lg font-bold transition-all active:scale-95" data-job="warrior">เปลี่ยนอาชีพ</button>
+                            <div class="job-req text-[9px] text-orange-500 font-bold mt-1">ต้องการเลเวล 10</div>
+                        </div>
+                        <div class="bg-[#2a2420] p-3 rounded-lg border border-[#4a3625] relative" id="ui-card-mage">
+                            <h4 class="font-bold text-white text-opacity-50 tracking-wide text-[13px]">สายวิชาเวท (นักเวทย์)</h4>
+                            <p class="text-[10px] text-gray-500 mt-1 italic">โจมตีกระจายและรุนแรงขึ้น x4.0</p>
+                            <button class="btn-job absolute right-3 top-3 text-[10px] bg-amber-600/80 hover:bg-amber-500 text-white px-3 py-1.5 rounded-lg shadow-lg font-bold transition-all active:scale-95" data-job="mage">เปลี่ยนอาชีพ</button>
+                            <div class="job-req text-[9px] text-orange-500 font-bold mt-1">ต้องการเลเวล 10</div>
+                        </div>
+                    </div>
+                </div>
+                <!-- T3 -->
+                <div class="relative">
+                    <div class="absolute -left-[31px] top-4 w-4 h-4 bg-gray-700 rounded-full border-4 border-[#1f1915]" id="ui-node-t3"></div>
+                    <div class="text-[10px] text-amber-500 font-black mb-3 pl-2 tracking-widest uppercase opacity-80">เมืองหลวง (Lv.30)</div>
+                    <div class="grid grid-cols-1 gap-3 pl-2">
+                        <div class="bg-[#2a2420] p-4 rounded-lg border border-[#4a3625] opacity-50 relative flex items-center justify-between" id="ui-card-hero">
+                            <div>
+                                <h4 class="font-bold text-white">วีรบุรุษดาบ</h4>
+                                <p class="text-[9px] text-gray-500">ที่สุดแห่งสายกายภาพ</p>
+                                <div class="job-req text-[9px] text-orange-500 font-bold mt-1 hidden">ต้องการเลเวล 30</div>
+                            </div>
+                            <button class="btn-job bg-blue-600/50 hover:bg-blue-500 text-white px-3 py-1.5 rounded-lg text-[10px] font-bold" data-job="hero">เปลี่ยน</button>
+                        </div>
+                        <div class="bg-[#2a2420] p-4 rounded-lg border border-[#4a3625] opacity-50 relative flex items-center justify-between" id="ui-card-ice_mage">
+                            <div>
+                                <h4 class="font-bold text-white">จอมเวทย์น้ำแข็ง</h4>
+                                <p class="text-[9px] text-gray-500">โจมตีวงกว้างรุนแรงมหาศาล</p>
+                                <div class="job-req text-[9px] text-orange-500 font-bold mt-1 hidden">ต้องการเลเวล 30</div>
+                            </div>
+                            <button class="btn-job bg-blue-600/50 hover:bg-blue-500 text-white px-3 py-1.5 rounded-lg text-[10px] font-bold" data-job="ice_mage">เปลี่ยน</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Info Tooltip Modal -->
+    <div id="modal-info-bubble" class="absolute inset-0 bg-black/60 backdrop-blur-[2px] z-[135] hidden items-center justify-center p-6">
+        <div class="bg-[#2a2420] border-2 border-amber-500/50 rounded-2xl w-full max-w-[280px] overflow-hidden shadow-[0_0_30px_rgba(245,158,11,0.2)] animate-in fade-in zoom-in duration-150">
+            <div class="p-6 text-center">
+                <div id="info-bubble-icon" class="text-5xl mb-3">❓</div>
+                <h3 id="info-bubble-title" class="font-bold text-lg text-white mb-2">ชื่อหัวข้อ</h3>
+                <p id="info-bubble-desc" class="text-xs text-gray-400 leading-relaxed mb-6">รายละเอียดของสิ่งนี้จะปรากฏที่นี่</p>
+                
+                <div id="info-bubble-action-area" class="hidden mb-3">
+                    <button id="info-bubble-action-btn" class="w-full bg-gradient-to-t from-orange-700 to-orange-400 border-2 border-orange-300 text-black font-black py-3 rounded-xl shadow-lg active:scale-95 transition-all text-sm">
+                        อัปเกรด (10 BP)
+                    </button>
+                    <p id="info-bubble-subtext" class="text-[9px] text-gray-500 mt-2 hidden">แต้ม BP จะได้จากการฆ่ามอนสเตอร์</p>
+                </div>
+
+                <button id="btn-close-bubble" class="w-full bg-[#3b3028] hover:bg-[#4a3625] text-amber-500 font-black py-2.5 rounded-xl transition-all active:scale-95 border border-amber-900/30">ปิดหน้าต่าง</button>
+            </div>
+        </div>
+    </div>
+
+    </div>
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>
