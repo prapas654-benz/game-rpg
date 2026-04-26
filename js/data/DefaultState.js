@@ -34,6 +34,7 @@ export const defaultState = {
         split: 1, 
         wind: 1 
     },
+    skillLvls: {},
     skillSlots: [
         { skill: 'basic_attack', rune: RUNES.NONE }, 
         null, null, null, null

@@ -263,14 +263,19 @@ export function initSkillGlobalFunctions() {
         const cdText = (info.cooldown > 0) ? `${(info.cooldown/1000).toFixed(1)} วินาที` : 'ไม่มี';
         
         let desc = `${info.desc}\n\n`;
+        const curLvl = window.gameState.skillLvls?.[sid] || 1;
         
         if (info.buff) {
-            // Buff-specific details
             const durationText = info.buff.duration ? `${(info.buff.duration/1000).toFixed(0)} วินาที` : 'ถาวร';
-            desc += `✨ สถานะ: ${(info.buff.value * 100 - 100).toFixed(0)}%\n` +
-                    `⏳ ระยะเวลา: ${durationText}\n`;
+            if (sid === SKILLS.DOUBLE_CAST) {
+                const dcChance = Math.min(35, 15 + (curLvl - 1) * 2);
+                desc += `⚡ โอกาส Double Cast: ${dcChance}%\n` +
+                        `⏳ ระยะเวลา: ${durationText}\n`;
+            } else {
+                desc += `✨ สถานะ: +${(info.buff.value * 100 - 100).toFixed(0)}%\n` +
+                        `⏳ ระยะเวลา: ${durationText}\n`;
+            }
         } else if (info.dmgMult !== undefined) {
-            // Combat-specific details
             desc += `🔹 ความแรง: x${(info.dmgMult || 0).toFixed(1)}\n` +
                     `🔹 จำนวนฮิต: ${info.hits || 0}\n` +
                     `🔹 เป้าหมาย: ${info.maxTargets || 0}\n`;
@@ -278,7 +283,30 @@ export function initSkillGlobalFunctions() {
         
         desc += `⏱️ คูลดาวน์: ${cdText}\n` +
                 `💧 ใช้มานา: ${info.manaCost || 0} MP`;
+                
+        const bpReq = (sid === SKILLS.BASIC_ATTACK) ? 5 * curLvl : 20 * curLvl;
         
-        window.showInfo(name, desc, info.icon, null, 'ตกลง');
+        desc += `\n\n⭐ ระดับสกิลปัจจุบัน: Lv.${curLvl}`;
+        if (sid === SKILLS.DRAGON_SWORD_RAIN) {
+            desc += `\nดาบที่ตก: ${10 + (curLvl * 5)} เล่ม`;
+        } else if (sid === SKILLS.DIVINE_LIGHTNING_STORM) {
+            desc += `\nสายฟ้าต่อวินาที: ${4 + Math.floor(curLvl / 2)} ครั้ง`;
+        } else if (sid === SKILLS.DOUBLE_CAST) {
+            const dcChance = Math.min(35, 15 + (curLvl - 1) * 2);
+            desc += `\nโอกาส: ${dcChance}%`;
+        }
+        
+        window.showInfo(name, desc, info.icon, () => {
+            if (window.gameState.blessingPoints >= bpReq) {
+                window.gameState.blessingPoints -= bpReq;
+                if (!window.gameState.skillLvls) window.gameState.skillLvls = {};
+                window.gameState.skillLvls[sid] = curLvl + 1;
+                window.updateUI();
+                // Refresh the bubble with updated stats and next level cost
+                window.showSkillInfo(sid); 
+            } else {
+                window.showInfo('แต้มไม่พอ', 'แต้มพรศักดิ์สิทธิ์ (BP) ไม่พอสำหรับการอัปเกรด!', '❌', null, 'ตกลง');
+            }
+        }, `อัปเกรด (ใช้ ${bpReq} BP)`, 'แต้ม BP ได้จากการฆ่ามอนสเตอร์', false);
     };
 }

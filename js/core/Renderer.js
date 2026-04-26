@@ -11,7 +11,7 @@ export class Renderer {
         this.walkTimer = 0;
     }
 
-    draw(gameState, monsters, bgOffset, walkTimer, screenShake, attackAnimationTimer, framesByJob, isSkillAnimation, effectFrames = {}, currentSkillId = null) {
+    draw(gameState, monsters, bgOffset, walkTimer, screenShake, attackAnimationTimer, framesByJob, isSkillAnimation, effectFrames = {}, currentSkillId = null, skillManager = null) {
         this.walkTimer = walkTimer;
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
         
@@ -35,11 +35,14 @@ export class Renderer {
 
         const bgImg = this.assets.getAsset(bgKey);
         if (bgImg && bgImg.complete && bgImg.naturalHeight !== 0) {
-            const scale = this.canvas.height / bgImg.height;
+            // Add a margin to account for screen shake gaps
+            const margin = 30;
+            const drawH = this.canvas.height + (margin * 2);
+            const scale = drawH / bgImg.height;
             const scaledWidth = bgImg.width * scale;
-            let currentX = bgOffset;
-            while (currentX < this.canvas.width) {
-                this.ctx.drawImage(bgImg, currentX, 0, scaledWidth, this.canvas.height);
+            let currentX = bgOffset - margin;
+            while (currentX < this.canvas.width + margin) {
+                this.ctx.drawImage(bgImg, currentX, -margin, scaledWidth, drawH);
                 currentX += scaledWidth;
             }
         }
@@ -81,6 +84,10 @@ export class Renderer {
                     this.ctx.fillRect(mX, mY - 12, mWidth * fillPct, 5);
                 }
             }
+            
+            if (skillManager) {
+                skillManager.draw(this.ctx);
+            }
         }
         
         this.ctx.restore(); 
@@ -104,16 +111,8 @@ export class Renderer {
             const vfxKey = skillInfo?.vfx;
             atkDuration = skillInfo?.speed || 400;
             
-            if (isSkillAnimation && vfxKey && effectFrames[vfxKey]) {
-                frameList = effectFrames[vfxKey];
-                currentState = 'skill_vfx';
-            } else if (!isSkillAnimation && effectFrames['normal_atk'] && (job === 'warrior' || job === 'hero')) {
-                frameList = effectFrames['normal_atk'];
-                currentState = 'attack';
-            } else {
-                currentState = isSkillAnimation ? 'skill' : 'attack';
-                frameList = isSkillAnimation ? myFrames.skill : myFrames.attack;
-            }
+            currentState = isSkillAnimation ? 'skill' : 'attack';
+            frameList = isSkillAnimation ? myFrames.skill : myFrames.attack;
             progress = Math.max(0, 1.0 - (attackAnimationTimer / atkDuration)); 
         } else if (monsters.length === 0) {
             currentState = 'walk';
@@ -172,6 +171,7 @@ export class Renderer {
             
             this.ctx.translate(slideX, 0);
             this.ctx.drawImage(frame, -fW/2, -drawH, fW, drawH);
+            this.ctx.restore();
             this.ctx.restore();
         }
     }

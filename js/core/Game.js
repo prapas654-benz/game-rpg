@@ -1,4 +1,5 @@
 import { AssetManager } from './AssetManager.js';
+import { SkillManager } from '../skills/SkillManager.js';
 import { CombatSystem } from '../systems/CombatSystem.js';
 import { DamageText } from '../entities/DamageText.js';
 import { DropSystem } from '../systems/DropSystem.js';
@@ -6,7 +7,7 @@ import { AudioManager } from './AudioManager.js';
 import { Renderer } from './Renderer.js';
 import { GameConfig } from '../config/GameConfig.js';
 import { JOBS } from '../constants/JobConstants.js';
-import { SKILLS, RUNES } from '../constants/SkillConstants.js';
+import { SKILLS, RUNES, BUFF_TYPES } from '../constants/SkillConstants.js';
 import { UI_CONFIG } from '../constants/UIConstants.js';
 
 export class Game {
@@ -32,6 +33,8 @@ export class Game {
         this.screenShake = 0;
         this.regenTimer = 0;
         this.isSkillAnimation = false;
+        this.lastUsedSkillId = null;
+        this.skillManager = new SkillManager();
         
         this.setupAssetQueue();
     }
@@ -53,18 +56,7 @@ export class Game {
             for(let i=1; i<=3; i++) this.assets.queueDownload(`${jobId}_skill_${i}`, `assets/images/characters/${label}/skill_action_${i}.png`);
         });
 
-        // Dynamic Skill Effects based on Config
-        Object.keys(GameConfig.SKILLS).forEach(skillId => {
-            const skill = GameConfig.SKILLS[skillId];
-            if (skill.vfx && skill.vfxFrames) {
-                const folder = skill.vfx === 'normal_atk' ? 'narmal_atk' : skill.vfx;
-                const prefix = skill.vfx === 'normal_atk' ? 'skill_action' : skill.vfx;
-                
-                for (let i = 1; i <= skill.vfxFrames; i++) {
-                    this.assets.queueDownload(`warrior_${skill.vfx}_${i}`, `assets/images/skills/warrior/${folder}/${prefix}_${i}.png`);
-                }
-            }
-        });
+        // Removed dynamic skill image loading as requested. Using code-driven VFX instead.
     }
 
     resizeCanvas() {
@@ -108,16 +100,6 @@ export class Game {
         this.framesByJob[JOBS.ICE_MAGE] = this.framesByJob[JOBS.MAGE];
 
         this.effects = {};
-        Object.keys(GameConfig.SKILLS).forEach(skillId => {
-            const skill = GameConfig.SKILLS[skillId];
-            if (skill.vfx && skill.vfxFrames) {
-                this.effects[skill.vfx] = [];
-                for (let i = 1; i <= skill.vfxFrames; i++) {
-                    const img = this.assets.getAsset(`warrior_${skill.vfx}_${i}`);
-                    if (img) this.effects[skill.vfx].push(img);
-                }
-            }
-        });
     }
 
     loop(timestamp) {
@@ -238,6 +220,22 @@ export class Game {
                         if (inRange && state.mp >= skillInfo.manaCost) {
                             state.mp -= skillInfo.manaCost;
                             this.performAttack(slots[i].skill, slots[i].rune, i, pStats.spdBonus);
+                            
+                            // Double Cast Passive Check
+                            const doubleCastBuff = state.activeBuffs?.find(b => b.type === BUFF_TYPES.DOUBLE_CAST);
+                            if (doubleCastBuff && slots[i].skill !== SKILLS.BASIC_ATTACK) {
+                                const dcLvl = state.skillLvls?.[SKILLS.DOUBLE_CAST] || 1;
+                                const chance = Math.min(0.35, 0.15 + (dcLvl - 1) * 0.02);
+                                if (Math.random() < chance && this.monsters.length > 0) {
+                                    // Trigger the same skill again after a short delay for visual effect
+                                    setTimeout(() => {
+                                        if (this.monsters.length > 0) {
+                                            this.performAttack(slots[i].skill, slots[i].rune, i, pStats.spdBonus);
+                                            this.damageTextSystem.addDamage('⚡ DOUBLE CAST!', this.canvas.width * 0.15, this.canvas.height * 0.35, false, false, 'skill');
+                                        }
+                                    }, 200);
+                                }
+                            }
                         }
                     }
                 }
@@ -270,6 +268,8 @@ export class Game {
                 this.spawnTimer = GameConfig.TIMINGS.BASE_SPAWN_TIMER;
             }
         }
+        
+        this.skillManager.update(dt);
         this.damageTextSystem.update(dt);
         if (window.updateUI) window.updateUI();
     }
@@ -349,6 +349,9 @@ export class Game {
             });
             this.monsters = this.monsters.filter(m => m.hp > 0);
         }
+
+        const skillLvl = state.skillLvls?.[skillId] || 1;
+        this.skillManager.spawnVFX(skillId, this, { skillLvl, pX });
     }
 
     onMonsterDefeated(m) {
@@ -444,7 +447,8 @@ export class Game {
             this.framesByJob,
             this.isSkillAnimation,
             this.effects,
-            currentSkillId
+            currentSkillId,
+            this.skillManager
         );
         if (this.attackAnimationTimer > 0) this.attackAnimationTimer -= 16;
     }

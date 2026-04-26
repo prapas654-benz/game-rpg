@@ -4,8 +4,40 @@ import { logicGuard } from './LogicGuard.js';
 
 export class CombatSystem {
 
-    static getSkillStats(skillId) {
-        return GameConfig.SKILLS[skillId] || GameConfig.SKILLS[SKILLS.BASIC_ATTACK];
+    static getSkillStats(skillId, state = window.gameState) {
+        const base = GameConfig.SKILLS[skillId] || GameConfig.SKILLS[SKILLS.BASIC_ATTACK];
+        const lvl = state?.skillLvls?.[skillId] || 1;
+        
+        if (lvl === 1 && skillId !== SKILLS.DRAGON_SWORD_RAIN) return base;
+
+        // Specialized scaling logic
+        if (skillId === SKILLS.DRAGON_SWORD_RAIN) {
+            return {
+                ...base,
+                dmgMult: base.dmgMult + (lvl * 0.5),
+                hits: base.hits + Math.floor(lvl / 2),
+                maxTargets: base.maxTargets + Math.floor(lvl / 2),
+                level: lvl
+            };
+        }
+
+        if (skillId === SKILLS.DIVINE_LIGHTNING_STORM) {
+            return {
+                ...base,
+                dmgMult: base.dmgMult + (lvl * 0.4),
+                hits: base.hits + Math.floor(lvl / 2),
+                maxTargets: Math.min(15, base.maxTargets + Math.floor(lvl / 3)),
+                level: lvl
+            };
+        }
+
+        // Generic scaling for other skills
+        return {
+            ...base,
+            dmgMult: base.dmgMult + ((lvl - 1) * 0.25),
+            maxTargets: base.maxTargets + (base.maxTargets > 1 ? Math.floor((lvl - 1) / 2) : 0),
+            level: lvl
+        };
     }
     
     static getUnlockedSkills(jobId) {

@@ -37,11 +37,13 @@ const config = {
         [SKILLS.SWORD_WAVE]: { icon: '🌊', name: 'คลื่นดาบ', speed: 400, hits: 3, maxTargets: 3, dmgMult: 2.5, manaCost: 10, cooldown: 3000, range: 0.9, vfx: 'ranged_wave', vfxFrames: 10, desc: 'ปล่อยพลังคลื่นดาบโจมตีมอนสเตอร์ 3 ตัวพร้อมกัน' },
         [SKILLS.MAGIC_BLAST]: { icon: '☄️', name: 'ศิลาเวทย์', speed: 600, hits: 1, maxTargets: 5, dmgMult: 4.0, manaCost: 15, cooldown: 5000, range: 0.7, vfxFrames: 3, desc: 'ร่ายเวทย์พุ่งชนกระจายวงกว้าง โดนมอนสเตอร์ 5 ตัว' },
         [SKILLS.RAPID_FIRE]: { icon: '🏹', name: 'ศรรัว', speed: 300, hits: 3, maxTargets: 1, dmgMult: 1.2, manaCost: 12, cooldown: 4000, range: 0.6, vfxFrames: 3, desc: 'ยิงธนูด้วยความเร็วสูงมาก สร้างความเสียหาย 3 ครั้งติด' },
-        [SKILLS.EXCALIBUR]: { icon: '⚔️', name: 'ดาบศักดิ์สิทธิ์', speed: 1000, hits: 1, maxTargets: 1, dmgMult: 6.0, manaCost: 35, cooldown: 5000, range: 0.1, vfx: 'dash_slash', vfxFrames: 5, desc: 'ผ่ามิติด้วยดาบเล่มยักษ์ ดาเมจมหาศาลทะลวงเกราะ 1 เป้าหมาย' },
         [SKILLS.BLIZZARD]: { icon: '❄️', name: 'พายุหิมะ', speed: 1000, hits: 1, maxTargets: 10, dmgMult: 4.5, manaCost: 40, cooldown: 15000, range: 0.9, vfxFrames: 3, desc: 'แช่แข็งศัตรู กวาดล้างและทำแต้มคริติคอลโอกาสสูง (10 เป้าหมาย)' },
         // --- BUFF SKILLS ---
         [SKILLS.WAR_CRY]: { icon: '🦁', name: 'คำรามศึก', manaCost: 20, cooldown: 20000, buff: { type: BUFF_TYPES.ATK_MULT, value: 1.5, duration: 10000 }, desc: 'คำรามก้องฟ้า เพิ่มพลังโจมตี 50% เป็นเวลา 10 วินาที' },
-        [SKILLS.MANA_FOCUS]: { icon: '🧘', name: 'สมาธิวิญญาณ', manaCost: 15, cooldown: 25000, buff: { type: BUFF_TYPES.MP_REGEN, value: 2.0, duration: 15000 }, desc: 'รวบรวมสมาธิ เพิ่มการฟื้นฟูมานา 2 เท่า เป็นเวลา 15 วินาที' }
+        [SKILLS.MANA_FOCUS]: { icon: '🧘', name: 'สมาธิวิญญาณ', manaCost: 15, cooldown: 25000, buff: { type: BUFF_TYPES.MP_REGEN, value: 2.0, duration: 15000 }, desc: 'รวบรวมสมาธิ เพิ่มการฟื้นฟูมานา 2 เท่า เป็นเวลา 15 วินาที' },
+        [SKILLS.DRAGON_SWORD_RAIN]: { icon: '🐉', name: 'ฝนดาบมังกรอัคคี', speed: 800, hits: 1, maxTargets: 5, dmgMult: 3.0, manaCost: 25, cooldown: 8000, range: 0.8, vfx: 'dragon_sword_rain', desc: 'อัญเชิญฝนดาบมังกรและสายฟ้าทำลายล้างเป้าหมายวงกว้าง (อัปเกรดความแรงและจำนวนดาบได้ตามเลเวล)' },
+        [SKILLS.DIVINE_LIGHTNING_STORM]: { icon: '⛈️', name: 'พายุสายฟ้าศักดิ์สิทธิ์', speed: 1000, hits: 5, maxTargets: 10, dmgMult: 5.5, manaCost: 50, cooldown: 18000, range: 0.95, vfx: 'divine_lightning', desc: 'เรียกสายฟ้าศักดิ์สิทธิ์จากฟากฟ้า ผ่ามอนสเตอร์ทั้งจอ ท้องฟ้ามืดครึ้ม สายฟ้าผ่าต่อเนื่อง 3 วินาที' },
+        [SKILLS.DOUBLE_CAST]: { icon: '⚡', name: 'พลังทวิภาค', manaCost: 0, cooldown: 30000, buff: { type: BUFF_TYPES.DOUBLE_CAST, value: 0.15, duration: 15000 }, desc: 'พลังลึกลับของวีรบุรุษ เมื่อเปิดใช้มีโอกาสปล่อยสกิลซ้ำอัตโนมัติ 2 ครั้งติดกัน (15-35% ตามเลเวลสกิล)' }
     },
 
     JOBS: {
@@ -50,7 +52,7 @@ const config = {
             passives: [{icon: '🌾', name: 'โชคชาวไร่', color: 'bg-green-900'}]
         },
         [JOBS.WARRIOR]: { 
-            name: 'นักรบ', icon: '⚔️', unlockedSkills: [SKILLS.BASIC_ATTACK, SKILLS.SWORD_WAVE, SKILLS.WAR_CRY], reqLevel: 10, parent: JOBS.VILLAGER,
+            name: 'นักรบ', icon: '⚔️', unlockedSkills: [SKILLS.BASIC_ATTACK, SKILLS.SWORD_WAVE, SKILLS.WAR_CRY, SKILLS.DRAGON_SWORD_RAIN], reqLevel: 10, parent: JOBS.VILLAGER,
             passives: [
                 {icon: '⚔️', name: 'ชำนาญดาบ', color: 'bg-red-900'},
                 {icon: '🛡️', name: 'กายาเหล็ก', color: 'bg-amber-900'}
@@ -64,7 +66,7 @@ const config = {
             ]
         },
         [JOBS.HERO]: { 
-            name: 'วีรบุรุษดาบ', icon: '🔱', unlockedSkills: [SKILLS.BASIC_ATTACK, SKILLS.SWORD_WAVE, SKILLS.EXCALIBUR, SKILLS.WAR_CRY], reqLevel: 30, parent: JOBS.WARRIOR,
+            name: 'วีรบุรุษดาบ', icon: '🔱', unlockedSkills: [SKILLS.BASIC_ATTACK, SKILLS.SWORD_WAVE, SKILLS.WAR_CRY, SKILLS.DRAGON_SWORD_RAIN, SKILLS.DIVINE_LIGHTNING_STORM, SKILLS.DOUBLE_CAST], reqLevel: 30, parent: JOBS.WARRIOR,
             passives: [
                 {icon: '🔱', name: 'พลังวีรบุรุษ', color: 'bg-red-900'},
                 {icon: '✨', name: 'ออร่าศักดิ์สิทธิ์', color: 'bg-amber-900'},
